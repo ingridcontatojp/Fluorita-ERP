@@ -1,0 +1,10 @@
+# Steam / pasta indevida
+adesivos 90g/Nova pasta/
+
+# Claude settings
+.claude/
+
+# Arquivos de sistema
+Thumbs.db
+desktop.ini
+.DS_Store

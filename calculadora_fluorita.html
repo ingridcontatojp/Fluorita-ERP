@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluorita — Gestão de Produção</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f3ef;color:#2c2c2c;font-size:14px;display:flex;min-height:100vh}
+.sidebar{width:210px;min-height:100vh;background:#3d2e5e;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-logo{padding:20px 16px 14px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px}
+.sb-logo h1{font-size:17px;font-weight:700;color:#fff}
+.sb-logo small{font-size:10px;color:rgba(255,255,255,.4);display:block;margin-top:1px}
+.sb-sec{padding:16px 16px 5px;font-size:10px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:13px;color:rgba(255,255,255,.65);cursor:pointer;border-radius:8px;margin:2px 8px;transition:all .15s}
+.nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.16);color:#fff;font-weight:600}
+.ni{font-size:15px;width:20px;text-align:center}
+.main{flex:1;overflow-x:hidden;min-width:0}
+.page{display:none}.page.active{display:block}
+.ph{background:#fff;border-bottom:1px solid #e0dbd4;padding:14px 28px;display:flex;align-items:center;justify-content:space-between}
+.ph h2{font-size:16px;font-weight:600;color:#3d2e5e}
+.ph-sub{font-size:12px;color:#aaa}
+.cont{max-width:900px;margin:0 auto;padding:20px 20px 56px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.tab-btn{padding:7px 14px;font-size:13px;font-weight:500;border:1px solid #d0cac8;border-radius:20px;background:#fff;cursor:pointer;color:#666;transition:all .15s}
+.tab-btn:hover{border-color:#9b7fc7;color:#3d2e5e}
+.tab-btn.active{background:#3d2e5e;color:#fff;border-color:#3d2e5e}
+.section{display:none}.section.active{display:block}
+.card{background:#fff;border-radius:12px;border:1px solid #e8e3e0;padding:20px 24px;margin-bottom:16px}
+.ct{font-size:14px;font-weight:600;color:#3d2e5e;margin-bottom:14px}
+.ch2{font-size:15px;font-weight:600;color:#3d2e5e;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.badge{font-size:11px;font-weight:500;background:#f0eaf8;color:#6b4fa0;padding:2px 10px;border-radius:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.3px}
+.fval{font-size:14px;font-weight:500;color:#2c2c2c;padding:8px 10px;background:#f8f6f4;border-radius:6px;border:1px solid #e8e3e0}
+.field select,.field input[type=number],.field input[type=text],.field input[type=date]{font-size:14px;padding:8px 10px;border-radius:6px;border:1px solid #d0cac8;background:#fff;color:#2c2c2c;font-family:inherit;width:100%}
+.field select:focus,.field input:focus{outline:none;border-color:#9b7fc7}
+.sr{display:flex;align-items:center;gap:12px;margin:4px 0}
+.sr label{font-size:12px;color:#888;white-space:nowrap;min-width:130px}
+.sr input[type=range]{flex:1;accent-color:#3d2e5e}
+.sv{font-size:13px;font-weight:600;color:#3d2e5e;min-width:48px;text-align:right}
+.divider{border:none;border-top:1px solid #eee;margin:16px 0}
+.rc{background:linear-gradient(135deg,#3d2e5e 0%,#6b4fa0 100%);border-radius:12px;padding:20px 24px;color:#fff;margin-top:16px}
+.rc h3{font-size:13px;font-weight:500;opacity:.8;margin-bottom:12px}
+.rrow{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.12);opacity:.9}
+.rrow:last-of-type{border-bottom:none}
+.rtotal{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.3);align-items:flex-end}
+.rprice{font-size:28px;font-weight:700;letter-spacing:-.5px}
+.rcusto{font-size:12px;opacity:.75;margin-top:4px}
+.btn{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-p{background:#3d2e5e;color:#fff}.btn-p:hover{background:#2d2046}
+.btn-s{background:#f0eaf8;color:#3d2e5e;border:1px solid #d4c8ed}.btn-s:hover{background:#e4d8f4}
+.btn-d{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;font-size:12px;padding:4px 10px}.btn-d:hover{background:#fecaca}
+.btn-g{background:#fff;color:#3d2e5e;border:1px solid #d0cac8}.btn-g:hover{background:#f8f6f4}
+.ficha-cfg{display:grid;grid-template-columns:2fr 1fr 2fr;gap:12px;margin-bottom:12px}
+.ftable{width:100%;border-collapse:collapse}
+.ftable th{text-align:left;padding:8px 10px;background:#f8f6f4;font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid #e8e3e0}
+.ftable td{padding:7px 6px;border-bottom:1px solid #f5f2f0;vertical-align:middle}
+.ftable tr:last-child td{border-bottom:none}
+.ftable select,.ftable input[type=number]{font-size:13px;padding:6px 8px;border-radius:6px;border:1px solid #d0cac8;background:#fff;font-family:inherit;width:100%}
+.ftable select:focus,.ftable input:focus{outline:none;border-color:#9b7fc7}
+.mono{font-weight:600;color:#3d2e5e}
+.tlote{background:#3d2e5e;color:#fff;border-radius:10px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.tlote .tll{font-size:12px;opacity:.75}
+.tlote .tlv{font-size:22px;font-weight:700}
+.tlote .tls{font-size:11px;opacity:.65;margin-top:2px}
+.ins-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ic{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#f8f6f4;border-radius:8px;border:1px solid #e8e3e0}
+.ic.ess{background:#f0eaf8;border-color:#d4c8ed}
+.ic .icl{font-size:12px;color:#666}
+.ic.ess .icl{color:#6b4fa0}
+.ic .icv{font-size:13px;font-weight:700;color:#3d2e5e}
+.note{font-size:12px;color:#aaa;font-style:italic;margin-top:6px}
+table.sum{width:100%;border-collapse:collapse;font-size:13px}
+table.sum th{text-align:left;padding:8px 12px;background:#f0eaf8;color:#3d2e5e;font-weight:600}
+table.sum td{padding:9px 12px;border-bottom:1px solid #f0ece8}
+table.sum tr:hover td{background:#faf8fc}
+table.sum .pr{font-weight:700;color:#3d2e5e;font-size:15px}
+table.sum .cu{color:#888}
+/* MODO TOGGLE */
+.modo-toggle{display:flex;gap:0;background:#f0eaf8;border-radius:8px;padding:3px;width:fit-content;margin-top:10px}
+.modo-btn{padding:7px 16px;border-radius:6px;border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:500;color:#6b4fa0;background:transparent;transition:all .15s}
+.modo-btn.active{background:#3d2e5e;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+/* BARRA DE CERA */
+.prog-wrap{background:#f0eaf8;border-radius:8px;padding:12px 16px;margin-top:12px}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;color:#6b4fa0;font-weight:500;margin-bottom:8px}
+.prog-bar-bg{background:#d4c8ed;border-radius:4px;height:10px;overflow:hidden}
+.prog-bar-fill{height:100%;border-radius:4px;background:#3d2e5e;transition:width .3s}
+.prog-bar-fill.over{background:#b91c1c}
+.prog-bar-fill.done{background:#059669}
+.prog-status{font-size:11px;color:#888;margin-top:6px;text-align:right}
+/* CONFIG PAGE */
+.cfg-tabs{display:flex;gap:0;border-bottom:1px solid #e8e3e0;margin-bottom:20px}
+.cfg-tab{padding:10px 20px;font-size:13px;font-weight:500;cursor:pointer;color:#888;border-bottom:2px solid transparent;transition:all .15s}
+.cfg-tab:hover{color:#3d2e5e}
+.cfg-tab.active{color:#3d2e5e;border-bottom-color:#3d2e5e}
+.cfg-sec{display:none}.cfg-sec.active{display:block}
+.cfg-table{width:100%;border-collapse:collapse;font-size:13px}
+.cfg-table th{text-align:left;padding:8px 12px;background:#f8f6f4;font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid #e8e3e0}
+.cfg-table td{padding:7px 10px;border-bottom:1px solid #f5f2f0;vertical-align:middle}
+.cfg-table tr:hover td{background:#faf8fc}
+.cfg-table input[type=number],.cfg-table input[type=text],.cfg-table select{font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid #d0cac8;background:#fff;font-family:inherit}
+.cfg-table input[type=number]{width:90px}
+.cfg-table input[type=text]{width:180px}
+.cfg-table select{width:130px}
+.cu-badge{font-size:11px;background:#f0eaf8;color:#6b4fa0;padding:2px 8px;border-radius:8px;font-weight:600}
+.form-add{background:#f8f6f4;border-radius:10px;border:1px solid #e8e3e0;padding:16px 20px;margin-top:16px}
+.form-add .ct{margin-bottom:12px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.pill-v{background:#f0eaf8;color:#6b4fa0}
+.pill-c{background:#e0f2fe;color:#0369a1}
+.pill-a{background:#fef3c7;color:#92400e}
+.toast{position:fixed;bottom:24px;right:24px;background:#3d2e5e;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:500;opacity:0;transition:opacity .3s;z-index:999;pointer-events:none}
+.toast.show{opacity:1}
+.print-header{display:none}
+.lote-ess-row{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:10px}
+@media print{
+  body{background:#fff;display:block}
+  .sidebar,.no-print{display:none!important}
+  .main{width:100%}
+  .page{display:none!important}
+  #page-ficha{display:block!important}
+  .ph{display:none}
+  .print-header{display:block;padding-bottom:16px;border-bottom:2px solid #3d2e5e;margin-bottom:20px}
+  .print-header h1{color:#3d2e5e;font-size:20px;font-weight:700}
+  .print-header p{color:#888;font-size:12px;margin-top:4px}
+  .card{break-inside:avoid;border:1px solid #ccc}
+  .ftable select,.ftable input{border:none;background:transparent;pointer-events:none}
+  .tlote{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#3d2e5e!important}
+  .prog-wrap{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cont{padding:0 0 20px}
+}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sb-logo">
+    <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+      <polygon points="14,2 26,9 26,19 14,26 2,19 2,9" fill="rgba(255,255,255,.12)"/>
+      <polygon points="14,4 24,10 24,18 14,24 4,18 4,10" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
+      <polygon points="14,8 20,12 20,16 14,20 8,16 8,12" fill="rgba(255,255,255,.35)"/>
+      <polygon points="14,11 17,13 17,15 14,17 11,15 11,13" fill="#fff"/>
+    </svg>
+    <div><h1>Fluorita</h1><small>Gestão de produção</small></div>
+  </div>
+  <div class="sb-sec">Menu</div>
+  <div class="nav-item active" id="nav-prec" onclick="showPage('prec')"><span class="ni">🧮</span> Precificação</div>
+  <div class="nav-item" id="nav-ficha" onclick="showPage('ficha')"><span class="ni">📋</span> Ficha técnica</div>
+  <div class="nav-item" id="nav-ins" onclick="showPage('ins')"><span class="ni">⚙️</span> Insumos</div>
+</nav>
+
+<div class="main">
+
+<!-- ══════════ PRECIFICAÇÃO ══════════ -->
+<div id="page-prec" class="page active">
+  <div class="ph no-print"><h2>Calculadora de precificação</h2><span class="ph-sub">Preços atualizados automaticamente</span></div>
+  <div class="cont">
+    <div class="tabs" id="prec-tabs">
+      <button class="tab-btn active" onclick="showTab(this,'v20')">🕯 Vela 20g</button>
+      <button class="tab-btn" onclick="showTab(this,'v30')">🕯 Vela 30g</button>
+      <button class="tab-btn" onclick="showTab(this,'v90')">🕯 Vela 90g</button>
+      <button class="tab-btn" onclick="showTab(this,'sab')">🧼 Sabonete 100g</button>
+      <button class="tab-btn" onclick="showTab(this,'gel')">🫙 Geleia 100ml</button>
+      <button class="tab-btn" onclick="showTab(this,'esc')">🦶 Escalda pés 100g</button>
+      <button class="tab-btn" onclick="showTab(this,'dif')">🌿 Difusor 30ml</button>
+      <button class="tab-btn" onclick="showTab(this,'res')">📊 Resumo</button>
+    </div>
+
+    <div id="sec-v20" class="section active">
+      <div class="card">
+        <div class="ch2">Vela aromática 20g <span class="badge">Latinha</span></div>
+        <div id="static-v20"></div>
+        <hr class="divider">
+        <div class="field" style="max-width:380px"><label>Essência (10% = 2g)</label><select id="v20-ess" onchange="calcPrec('v20')"></select></div>
+        <div class="sr" style="margin-top:12px"><label>Pavio VA-16 por vela</label><input type="range" id="v20-pavio" min="3" max="10" step=".5" value="5" oninput="calcPrec('v20')"><span class="sv" id="v20-pavio-v">5 cm</span></div>
+        <p class="note">Pavio VA-16 Fino 10m = R$13,34/pct · custo por cm: R$0,0013</p>
+        <hr class="divider">
+        <div class="sr"><label>Margem de lucro</label><input type="range" id="v20-margin" min="20" max="400" step="5" value="100" oninput="calcPrec('v20')"><span class="sv" id="v20-margin-v">100%</span></div>
+      </div>
+      <div id="res-v20"></div>
+    </div>
+
+    <div id="sec-v30" class="section">
+      <div class="card">
+        <div class="ch2">Vela lembrancinha 30g <span class="badge">Recipiente geleinha</span></div>
+        <div id="static-v30"></div>
+        <hr class="divider">
+        <div class="field" style="max-width:380px"><label>Essência (10% = 3g)</label><select id="v30-ess" onchange="calcPrec('v30')"></select></div>
+        <div class="sr" style="margin-top:12px"><label>Pavio VA-16 por vela</label><input type="range" id="v30-pavio" min="3" max="10" step=".5" value="6" oninput="calcPrec('v30')"><span class="sv" id="v30-pavio-v">6 cm</span></div>
+        <hr class="divider">
+        <div class="sr"><label>Margem de lucro</label><input type="range" id="v30-margin" min="20" max="400" step="5" value="100" oninput="calcPrec('v30')"><span class="sv" id="v30-margin-v">100%</span></div>
+      </div>
+      <div id="res-v30"></div>
+    </div>
+
+    <div id="sec-v90" class="section">
+      <div class="card">
+        <div class="ch2">Vela aromática 90g <span class="badge">Recipiente patê</span></div>
+        <div id="static-v90"></div>
+        <hr class="divider">
+        <div class="field" style="max-width:380px"><label>Essência (10% = 9g)</label><select id="v90-ess" onchange="calcPrec('v90')"></select></div>
+        <div class="sr" style="margin-top:12px"><label>Pavio VA-24 por vela</label><input type="range" id="v90-pavio" min="3" max="10" step=".5" value="8" oninput="calcPrec('v90')"><span class="sv" id="v90-pavio-v">8 cm</span></div>
+        <p class="note">Pavio VA-24 Médio 20m = R$31,05/pct · custo por cm: R$0,0016</p>
+        <hr class="divider">
+        <div class="sr"><label>Margem de lucro</label><input type="range" id="v90-margin" min="20" max="400" step="5" value="100" oninput="calcPrec('v90')"><span class="sv" id="v90-margin-v">100%</span></div>
+      </div>
+      <div id="res-v90"></div>
+    </div>
+
+    <div id="sec-sab" class="section">
+      <div class="card">
+        <div class="ch2">Sabonete artesanal 100g</div>
+        <div id="static-sab"></div>
+        <hr class="divider">
+        <div class="field" style="max-width:380px"><label>Essência (10% = 10g)</label><select id="sab-ess" onchange="calcPrec('sab')"></select></div>
+        <hr class="divider">
+        <div class="sr"><label>Margem de lucro</label><input type="range" id="sab-margin" min="20" max="400" step="5" value="100" oninput="calcPrec('sab')"><span class="sv" id="sab-margin-v">100%</span></div>
+      </div>
+      <div id="res-sab"></div>
+    </div>
+
+    <div id="sec-gel" class="section">
+      <div class="card">
+        <div class="ch2">Geleia de banho 100ml</div>
+        <div id="static-gel"></div>
+        <hr class="divider">
+        <div class="grid">
+          <div class="field"><label>Essência</label><select id="gel-ess" onchange="calcPrec('gel')"></select></div>
+          <div class="field"><label>Volume de essência por L</label>
+            <select id="gel-vol" onchange="calcPrec('gel')">
+              <option value="20">20ml/L (mínimo)</option>
+              <option value="30" selected>30ml/L (recomendado)</option>
+              <option value="40">40ml/L (máximo)</option>
+            </select>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="sr"><label>Margem de lucro</label><input type="range" id="gel-margin" min="20" max="400" step="5" value="100" oninput="calcPrec('gel')"><span class="sv" id="gel-margin-v">100%</span></div>
+      </div>
+      <div id="res-gel"></div>
+    </div>
+
+    <div id="sec-esc" class="section">
+      <div class="card">
+        <div class="ch2">Escalda pés 100g</div>
+        <p class="note" style="margin-bottom:14px">Lote base = 1kg de sal → rende ~12 unidades de 100g</p>
+        <div id="static-esc"></div>
+        <hr class="divider">
+        <div class="field" style="max-width:380px"><label>Essência (~2,5ml/unidade)</label><select id="esc-ess" onchange="calcPrec('esc')"></select></div>
+        <hr class="divider">
+        <div class="sr"><label>Margem de lucro</label><input type="range" id="esc-margin" min="20" max="400" step="5" value="100" oninput="calcPrec('esc')"><span class="sv" id="esc-margin-v">100%</span></div>
+      </div>
+      <div id="res-esc"></div>
+    </div>
+
+    <div id="sec-dif" class="section">
+      <div class="card">
+        <div class="ch2">Difusor / Aromatizador 30ml</div>
+        <p class="note" style="margin-bottom:14px">Fórmula: 70% álcool + 20% essência + 10% água. Lote 1L = 33 unidades.</p>
+        <div id="static-dif"></div>
+        <hr class="divider">
+        <div class="field" style="max-width:380px"><label>Essência (20% = 6ml/unidade)</label><select id="dif-ess" onchange="calcPrec('dif')"></select></div>
+        <hr class="divider">
+        <div class="sr"><label>Margem de lucro</label><input type="range" id="dif-margin" min="20" max="400" step="5" value="100" oninput="calcPrec('dif')"><span class="sv" id="dif-margin-v">100%</span></div>
+      </div>
+      <div id="res-dif"></div>
+    </div>
+
+    <div id="sec-custom" class="section">
+      <div id="custom-prec-cards"></div>
+    </div>
+
+    <div id="sec-res" class="section">
+      <div class="card">
+        <div class="ct">Resumo geral de precificação</div>
+        <table class="sum"><thead><tr><th>Produto</th><th>Custo/un</th><th>Margem</th><th>Preço sugerido</th></tr></thead>
+        <tbody id="resumo-body"></tbody></table>
+        <p class="note" style="margin-top:10px">Valores com essências e margens selecionadas em cada aba.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ FICHA TÉCNICA ══════════ -->
+<div id="page-ficha" class="page">
+  <div class="ph no-print">
+    <h2>Ficha técnica de produção</h2>
+    <button class="btn btn-g" onclick="window.print()">🖨️ Imprimir ficha</button>
+  </div>
+  <div class="cont">
+    <div class="print-header"><h1>Fluorita — Ficha Técnica de Produção</h1><p id="print-sub"></p></div>
+
+    <!-- CONFIG DO LOTE -->
+    <div class="card no-print">
+      <div class="ct">Configuração do lote</div>
+      <div class="ficha-cfg">
+        <div class="field"><label>Nome do lote</label><input type="text" id="f-nome" value="Lote Maio 2026" oninput="renderFicha()"></div>
+        <div class="field"><label>Data</label><input type="date" id="f-data" oninput="renderFicha()"></div>
+        <div class="field"><label>Produto</label><select id="f-prod" onchange="onFichaProdChange()"></select></div>
+      </div>
+
+      <!-- TOGGLE MODO (só aparece para velas) -->
+      <div id="f-modo-row" style="display:none">
+        <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px">Modo de produção</div>
+        <div class="modo-toggle">
+          <button class="modo-btn active" id="modo-btn-normal" onclick="setFichaModo('normal')">Por essência / aroma</button>
+          <button class="modo-btn" id="modo-btn-lote" onclick="setFichaModo('lote')">🪣 Distribuição de lote</button>
+        </div>
+        <p class="note" style="margin-top:6px" id="f-modo-hint">Cada linha = uma essência diferente no mesmo recipiente.</p>
+      </div>
+
+      <!-- ESSÊNCIA COMPARTILHADA (modo lote) -->
+      <div id="f-lote-ess-row" style="display:none;margin-top:12px">
+        <hr class="divider" style="margin-bottom:14px">
+        <div class="lote-ess-row">
+          <div class="field"><label>Essência do lote (compartilhada para todos os recipientes)</label><select id="f-lote-ess" onchange="renderFicha()"></select></div>
+          <div class="field"><label>Total de cera a produzir (g)</label><input type="number" id="f-lote-cera" value="500" min="50" step="50" oninput="renderFicha()"></div>
+        </div>
+      </div>
+
+      <!-- PAVIO E MARGEM -->
+      <div id="f-pavio-row" style="margin-top:10px">
+        <div class="sr">
+          <label>Comprimento do pavio</label>
+          <input type="range" id="f-pavio" min="3" max="10" step=".5" value="8" oninput="renderFicha();document.getElementById('f-pavio-v').textContent=this.value+' cm'">
+          <span class="sv" id="f-pavio-v">8 cm</span>
+        </div>
+      </div>
+      <div class="sr" style="margin-top:6px">
+        <label>Margem de lucro</label>
+        <input type="range" id="f-margin" min="20" max="400" step="5" value="100" oninput="renderFicha();document.getElementById('f-margin-v').textContent=this.value+'%'">
+        <span class="sv" id="f-margin-v">100%</span>
+      </div>
+    </div>
+
+    <!-- BARRA DE CERA (modo lote) -->
+    <div id="f-prog-wrap" style="display:none" class="card">
+      <div class="prog-wrap" style="margin:0">
+        <div class="prog-label">
+          <span>🪣 Aproveitamento da cera</span>
+          <span id="f-prog-txt"></span>
+        </div>
+        <div class="prog-bar-bg"><div class="prog-bar-fill" id="f-prog-fill" style="width:0%"></div></div>
+        <div class="prog-status" id="f-prog-status"></div>
+      </div>
+    </div>
+
+    <!-- VARIAÇÕES / RECIPIENTES -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="ct" style="margin-bottom:0" id="f-table-title">Variações do lote</div>
+        <button class="btn btn-s no-print" id="f-add-btn" onclick="addFichaRow()">+ Adicionar variação</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="ftable"><thead id="f-thead"><tr>
+          <th>Essência / aroma</th><th style="width:90px">Qtd (un)</th>
+          <th style="width:110px">Custo/un</th><th style="width:110px">Preço/un</th>
+          <th style="width:110px">Total</th><th style="width:36px" class="no-print"></th>
+        </tr></thead><tbody id="f-tbody"></tbody></table>
+      </div>
+      <div id="f-total"></div>
+    </div>
+
+    <!-- INSUMOS -->
+    <div class="card"><div class="ct">📦 Insumos necessários para o lote</div>
+      <p class="note" style="margin-bottom:8px">Separe esses materiais antes de iniciar a produção.</p>
+      <div id="f-ins"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ INSUMOS (CONFIG) ══════════ -->
+<div id="page-ins" class="page">
+  <div class="ph no-print"><h2>Gestão de insumos</h2><span class="ph-sub">Edite preços, essências e produtos personalizados</span></div>
+  <div class="cont">
+    <div class="cfg-tabs">
+      <div class="cfg-tab active" onclick="showCfgTab(this,'ci')">💰 Preços dos insumos</div>
+      <div class="cfg-tab" onclick="showCfgTab(this,'ce')">🌸 Essências</div>
+      <div class="cfg-tab" onclick="showCfgTab(this,'cp')">📦 Produtos personalizados</div>
+    </div>
+
+    <div id="cfg-ci" class="cfg-sec active">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="ct" style="margin-bottom:0">Ingredientes e embalagens</div>
+          <button class="btn btn-p" onclick="saveInsumos()">✓ Aplicar alterações</button>
+        </div>
+        <p class="note" style="margin-bottom:12px">Atualize o preço pago e a quantidade da embalagem quando fizer uma nova compra. O custo por unidade é calculado automaticamente.</p>
+        <div style="overflow-x:auto">
+          <table class="cfg-table">
+            <thead><tr><th>Ingrediente</th><th>Preço pago (R$)</th><th>Qtd. embalagem</th><th>Custo por unidade</th></tr></thead>
+            <tbody id="ins-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="cfg-ce" class="cfg-sec">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="ct" style="margin-bottom:0">Lista de essências</div>
+          <button class="btn btn-p" onclick="saveEssencias()">✓ Aplicar alterações</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="cfg-table">
+            <thead><tr><th>Nome</th><th>Preço pago (R$)</th><th>Embalagem (g ou ml)</th><th>Categoria</th><th>Custo/g ou ml</th><th></th></tr></thead>
+            <tbody id="ess-tbody"></tbody>
+          </table>
+        </div>
+        <div class="form-add" style="margin-top:16px">
+          <div class="ct">Adicionar nova essência</div>
+          <div class="form-grid">
+            <div class="field"><label>Nome</label><input type="text" id="ne-nome" placeholder="Ex: Baunilha"></div>
+            <div class="field"><label>Preço pago (R$)</label><input type="number" id="ne-preco" value="29.83" step="0.01" min="0"></div>
+            <div class="field"><label>Embalagem (g ou ml)</label><input type="number" id="ne-emb" value="100" step="1" min="1"></div>
+            <div class="field"><label>Categoria</label>
+              <select id="ne-cat">
+                <option value="cosmetica">Cosmética</option>
+                <option value="vela">Vela — Peter Paiva</option>
+                <option value="va">VA Candle — Thomsen</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-s" onclick="addEssencia()">+ Adicionar essência</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="cfg-cp" class="cfg-sec">
+      <div class="card">
+        <div class="ct">Produtos personalizados cadastrados</div>
+        <div id="custom-list"></div>
+      </div>
+      <div class="card">
+        <div class="ct">Cadastrar novo produto</div>
+        <p class="note" style="margin-bottom:14px">Adicione variações novas como uma vela 150g, sabonete 200g, etc. O produto aparecerá na precificação e na ficha técnica.</p>
+        <div class="form-grid">
+          <div class="field"><label>Nome do produto</label><input type="text" id="np-nome" placeholder="Ex: Vela 150g — Vidro"></div>
+          <div class="field"><label>Tipo base</label>
+            <select id="np-tipo" onchange="onNpTipoChange()">
+              <option value="vela">Vela</option>
+              <option value="sabonete">Sabonete</option>
+              <option value="geleia">Geleia de banho</option>
+              <option value="escalda">Escalda pés</option>
+              <option value="difusor">Difusor</option>
+            </select>
+          </div>
+          <div class="field"><label id="np-peso-label">Peso da cera (g)</label><input type="number" id="np-peso" value="150" step="1" min="1"></div>
+          <div class="field"><label>Nome do recipiente</label><input type="text" id="np-rec-nome" placeholder="Ex: Pote de vidro 150g"></div>
+          <div class="field"><label>Preço do recipiente (R$/un)</label><input type="number" id="np-rec-preco" value="5.00" step="0.01" min="0"></div>
+          <div id="np-pavio-field" class="field"><label>Tipo de pavio</label>
+            <select id="np-pavio">
+              <option value="pavio08">VA-08 Extra Fino 20m</option>
+              <option value="pavio16" selected>VA-16 Fino 10m</option>
+              <option value="pavio24">VA-24 Médio 20m</option>
+              <option value="pavio40">VA-40 Grosso 10m</option>
+            </select>
+          </div>
+          <div id="np-ilhos-field" class="field"><label>Tamanho do ilhós</label>
+            <select id="np-ilhos">
+              <option value="ilhos_p">Ilhós P — R$52,05/250un</option>
+              <option value="ilhos_m" selected>Ilhós M — R$23,85/100un</option>
+              <option value="ilhos_g">Ilhós G — R$13,97/50un</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-p" onclick="addCustomProd()">+ Cadastrar produto</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- .main -->
+<div class="toast" id="toast"></div>
+
+<script>
+const brl = n => 'R$ ' + Number(n).toFixed(2).replace('.',',');
+
+// ══════════ DADOS PADRÃO ══════════
+const DEF_INSUMOS = [
+  {id:'cera',      label:'Cera de coco',                  preco:38.17, embQty:1000, embUn:'g',  perUnit:38.17/1000},
+  {id:'base_glic', label:'Base glicerinada',               preco:22.89, embQty:1000, embUn:'g',  perUnit:22.89/1000},
+  {id:'base_gel',  label:'Base gel PLUS (Sabonete Líq.)',  preco:29.90, embQty:1000, embUn:'ml', perUnit:29.90/1000},
+  {id:'alcool',    label:'Álcool de cereais',              preco:27.83, embQty:1000, embUn:'ml', perUnit:27.83/1000},
+  {id:'lauril',    label:'Lauril em pó',                   preco:37.33, embQty:200,  embUn:'g',  perUnit:37.33/200},
+  {id:'oleo',      label:'Óleo vegetal / semente de uva',  preco:55.75, embQty:1000, embUn:'ml', perUnit:55.75/1000},
+  {id:'extrato',   label:'Extrato glicólico',              preco:37.36, embQty:1000, embUn:'ml', perUnit:37.36/1000},
+  {id:'acido',     label:'Ácido cítrico',                  preco:25.36, embQty:500,  embUn:'g',  perUnit:25.36/500},
+  {id:'bicarb',    label:'Bicarbonato de sódio',           preco:23.46, embQty:1000, embUn:'g',  perUnit:23.46/1000},
+  {id:'ureia',     label:'Ureia',                          preco:17.19, embQty:400,  embUn:'g',  perUnit:17.19/400},
+  {id:'mentol',    label:'Mentol',                         preco:7.79,  embQty:10,   embUn:'g',  perUnit:7.79/10},
+  {id:'sal',       label:'Sal grosso / refinado',          preco:2.50,  embQty:1000, embUn:'g',  perUnit:2.50/1000},
+  {id:'plastico',  label:'Plástico termo encolhível',      preco:26.20, embQty:1000, embUn:'cm', perUnit:26.20/1000},
+  {id:'pavio08',   label:'Pavio VA-08 Extra Fino 20m',     preco:21.50, embQty:2000, embUn:'cm', perUnit:21.50/2000},
+  {id:'pavio16',   label:'Pavio VA-16 Fino 10m',           preco:13.34, embQty:1000, embUn:'cm', perUnit:13.34/1000},
+  {id:'pavio24',   label:'Pavio VA-24 Médio 20m',          preco:31.05, embQty:2000, embUn:'cm', perUnit:31.05/2000},
+  {id:'pavio40',   label:'Pavio VA-40 Grosso 10m',         preco:20.70, embQty:1000, embUn:'cm', perUnit:20.70/1000},
+  {id:'ilhos_p',   label:'Ilhós P (250un)',                preco:52.05, embQty:250,  embUn:'un', perUnit:52.05/250},
+  {id:'ilhos_m',   label:'Ilhós M (100un)',                preco:23.85, embQty:100,  embUn:'un', perUnit:23.85/100},
+  {id:'ilhos_g',   label:'Ilhós G (50un)',                 preco:13.97, embQty:50,   embUn:'un', perUnit:13.97/50},
+  {id:'latinha',   label:'Latinha 20g (pack 100un)',        preco:42.99, embQty:100,  embUn:'un', perUnit:42.99/100},
+  {id:'rec_pate',  label:'Recipiente patê (vela 90g)',      preco:3.98,  embQty:1,    embUn:'un', perUnit:3.98},
+  {id:'rec_gel30', label:'Recipiente geleinha (vela 30g)', preco:2.45,  embQty:1,    embUn:'un', perUnit:2.45},
+  {id:'pote_gel',  label:'Pote geleia de banho (50un)',    preco:68.90, embQty:50,   embUn:'un', perUnit:68.90/50},
+  {id:'pote_esc',  label:'Pote escalda pés (100un)',       preco:53.50, embQty:100,  embUn:'un', perUnit:53.50/100},
+  {id:'frasco_dif',label:'Frasco difusor 30ml (30un)',     preco:38.90, embQty:30,   embUn:'un', perUnit:38.90/30},
+  {id:'rotulo',    label:'Rótulo / etiqueta',              preco:0.50,  embQty:1,    embUn:'un', perUnit:0.50},
+  {id:'sacola',    label:'Sacola',                         preco:1.50,  embQty:1,    embUn:'un', perUnit:1.50},
+];
+
+const DEF_ESSENCIAS = [
+  {id:'e001',nome:'Lemongrass',preco:29.83,embQty:100,cat:'cosmetica'},
+  {id:'e002',nome:'Limão Siciliano',preco:29.83,embQty:100,cat:'cosmetica'},
+  {id:'e003',nome:'Flor de Cerejeira',preco:29.83,embQty:100,cat:'cosmetica'},
+  {id:'e004',nome:'Lavanda',preco:29.83,embQty:100,cat:'cosmetica'},
+  {id:'e005',nome:'Alecrim',preco:29.83,embQty:100,cat:'cosmetica'},
+  {id:'e006',nome:'Melancia',preco:29.83,embQty:100,cat:'cosmetica'},
+  {id:'e007',nome:'Maracujá Doce',preco:29.83,embQty:100,cat:'cosmetica'},
+  {id:'e008',nome:'Canela Spicy',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e009',nome:'Hypnotic Gold',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e010',nome:'Cereja e Avelã',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e011',nome:'Champagne Toast',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e012',nome:'Cascas e Folhas',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e013',nome:'Confort Baby',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e014',nome:'Lavandim',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e015',nome:'Flor de Cerejeira Velas',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e016',nome:'White Gardenia',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e017',nome:'Spice Incense',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e018',nome:'Raspberry Pepper',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e019',nome:'Alecrim Vert',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e020',nome:'Bamboo Trouss',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e021',nome:'Green Herbs',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e022',nome:'Mandarin and Cinnamon',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e023',nome:'Peônia',preco:34.10,embQty:100,cat:'vela'},
+  {id:'e024',nome:'Coco and Lemon VA Candle',preco:34.72,embQty:60,cat:'va'},
+  {id:'e025',nome:'Goji e Tarocco Orange VA Candle',preco:44.57,embQty:100,cat:'va'},
+  {id:'e026',nome:'Cypress and Ylang VA Candle',preco:45.90,embQty:100,cat:'va'},
+  {id:'e027',nome:'Amber & Patchouli VA Candle',preco:50.04,embQty:100,cat:'va'},
+];
+
+let CFG = {insumos:[],essencias:[],customProd:[]};
+let PMAP = {};
+
+function loadCFG(){
+  try{ const s=localStorage.getItem('fluorita_v2'); if(s) CFG=JSON.parse(s); else resetCFG(); }
+  catch(e){ resetCFG(); }
+  buildPMAP();
+}
+function resetCFG(){ CFG={insumos:JSON.parse(JSON.stringify(DEF_INSUMOS)),essencias:JSON.parse(JSON.stringify(DEF_ESSENCIAS)),customProd:[]}; }
+function saveCFG(){ localStorage.setItem('fluorita_v2',JSON.stringify(CFG)); buildPMAP(); }
+function buildPMAP(){ PMAP={}; CFG.insumos.forEach(i=>PMAP[i.id]=i.perUnit); }
+function G(id){ return PMAP[id]||0; }
+const brl2 = n => Number(n).toFixed(2).replace('.',',');
+
+function essPU(e){ return e.preco/e.embQty; }
+function essFilter(cats){ return CFG.essencias.filter(e=>cats.includes(e.cat)); }
+function catLabel(cat){ return cat==='cosmetica'?'Cosmética':cat==='vela'?'Vela — Peter Paiva':'VA Candle — Thomsen'; }
+
+function buildEssSelect(el,cats){
+  const grouped={};
+  essFilter(cats).forEach(e=>{ if(!grouped[e.cat]) grouped[e.cat]=[]; grouped[e.cat].push(e); });
+  let html='';
+  Object.keys(grouped).forEach(cat=>{
+    html+=`<optgroup label="${catLabel(cat)}">`;
+    grouped[cat].forEach(e=>{ html+=`<option value="${essPU(e)}" data-nome="${e.nome}">${e.nome}</option>`; });
+    html+='</optgroup>';
+  });
+  el.innerHTML=html;
+}
+
+function buildAllEssSelects(){
+  ['v20-ess','v30-ess','v90-ess'].forEach(id=>{ const el=document.getElementById(id); if(el) buildEssSelect(el,['cosmetica','vela','va']); });
+  ['sab-ess','gel-ess','esc-ess'].forEach(id=>{ const el=document.getElementById(id); if(el) buildEssSelect(el,['cosmetica']); });
+  const dif=document.getElementById('dif-ess'); if(dif) buildEssSelect(dif,['cosmetica','vela','va']);
+  const le=document.getElementById('f-lote-ess'); if(le) buildEssSelect(le,['cosmetica','vela','va']);
+}
+
+// ══════════ CUSTO UNITÁRIO ══════════
+function unitCost(prod,essP,pavioLen){
+  const pm=pavioLen||6;
+  switch(prod){
+    case 'v20': return 20*G('cera')+2*essP+pm*G('pavio16')+G('ilhos_p')+G('latinha')+G('rotulo')+G('sacola');
+    case 'v30': return 30*G('cera')+3*essP+pm*G('pavio16')+G('ilhos_p')+G('rec_gel30')+G('rotulo')+G('sacola');
+    case 'v90': return 90*G('cera')+9*essP+pm*G('pavio24')+G('ilhos_m')+G('rec_pate')+G('rotulo')+G('sacola');
+    case 'sab': return 100*G('base_glic')+10*essP+10*G('lauril')+10*G('oleo')+10*G('extrato')+15*G('plastico')+G('rotulo')+G('sacola');
+    case 'gel': return 100*G('base_gel')+3*essP+3*G('extrato')+3*G('lauril')+G('pote_gel')+G('rotulo')+G('sacola');
+    case 'esc': return (1000/12)*G('sal')+(30/12)*G('lauril')+(45/12)*G('bicarb')+(30/12)*G('acido')+(30/12)*G('ureia')+(5/12)*G('mentol')+(20/12)*G('alcool')+(20/12)*G('oleo')+(30/12)*essP+G('pote_esc')+G('rotulo')+G('sacola');
+    case 'dif': return 21*G('alcool')+6*essP+G('frasco_dif')+G('rotulo')+G('sacola');
+    default:{ const cp=CFG.customProd.find(p=>p.id===prod); return cp?customUnitCost(cp,essP,pm):0; }
+  }
+}
+
+function customUnitCost(cp,essP,pm){
+  pm=pm||6;
+  switch(cp.tipo){
+    case 'vela': return cp.peso*G('cera')+(cp.peso*0.1)*essP+pm*G(cp.pavioId)+G(cp.ilhosId)+cp.recPreco+G('rotulo')+G('sacola');
+    case 'sabonete': return cp.peso*G('base_glic')+(cp.peso*0.1)*essP+(cp.peso*0.1)*G('lauril')+(cp.peso*0.1)*G('oleo')+(cp.peso*0.1)*G('extrato')+15*G('plastico')+cp.recPreco+G('rotulo')+G('sacola');
+    case 'geleia': return cp.volume*G('base_gel')+(cp.volume*0.03)*essP+(cp.volume*0.03)*G('extrato')+(cp.volume*0.03)*G('lauril')+cp.recPreco+G('rotulo')+G('sacola');
+    case 'escalda': return (cp.peso/12*G('sal'))+(cp.peso*0.03*G('lauril'))+(cp.peso*0.045*G('bicarb'))+(cp.peso*0.03*G('acido'))+(cp.peso*0.03*G('ureia'))+(cp.peso*0.005*G('mentol'))+(cp.peso*0.02*G('alcool'))+(cp.peso*0.02*G('oleo'))+(cp.peso*0.03*essP)+cp.recPreco+G('rotulo')+G('sacola');
+    case 'difusor': return (cp.volume*0.7)*G('alcool')+(cp.volume*0.2)*essP+cp.recPreco+G('rotulo')+G('sacola');
+    default: return 0;
+  }
+}
+
+// custo de uma unidade no modo lote (container define gramas de cera)
+function loteCustUnit(cont,essP,pavioLen){
+  const pm=pavioLen||6;
+  const g=cont.grams;
+  return g*G('cera')+(g*0.1)*essP+pm*G(cont.pavioId)+G(cont.ilhosId)+cont.recCusto+G('rotulo')+G('sacola');
+}
+
+// ══════════ DETALHAMENTO PRECIFICAÇÃO ══════════
+function precRows(prod,essP,essNome,pavio){
+  const pm=pavio||6;
+  switch(prod){
+    case 'v20': return [['Cera de coco (20g)',20*G('cera')],[`Essência: ${essNome} (2g)`,2*essP],[`Pavio VA-16 (${pm}cm)`,pm*G('pavio16')],['Ilhós P',G('ilhos_p')],['Latinha',G('latinha')],['Rótulo',G('rotulo')],['Sacola',G('sacola')]];
+    case 'v30': return [['Cera de coco (30g)',30*G('cera')],[`Essência: ${essNome} (3g)`,3*essP],[`Pavio VA-16 (${pm}cm)`,pm*G('pavio16')],['Ilhós P',G('ilhos_p')],['Recipiente geleinha',G('rec_gel30')],['Rótulo',G('rotulo')],['Sacola',G('sacola')]];
+    case 'v90': return [['Cera de coco (90g)',90*G('cera')],[`Essência: ${essNome} (9g)`,9*essP],[`Pavio VA-24 (${pm}cm)`,pm*G('pavio24')],['Ilhós M',G('ilhos_m')],['Recipiente patê',G('rec_pate')],['Rótulo',G('rotulo')],['Sacola',G('sacola')]];
+    case 'sab': return [['Base glicerinada (100g)',100*G('base_glic')],[`Essência: ${essNome} (10g)`,10*essP],['Lauril em pó (10g)',10*G('lauril')],['Óleo vegetal (10ml)',10*G('oleo')],['Extrato glicólico (10ml)',10*G('extrato')],['Plástico (~15cm)',15*G('plastico')],['Rótulo',G('rotulo')],['Sacola',G('sacola')]];
+    case 'gel':{ const v=parseFloat(document.getElementById('gel-vol').value)||30; const ml=v/10; return [['Base gel PLUS (100ml)',100*G('base_gel')],[`Essência: ${essNome} (${ml.toFixed(1)}ml)`,ml*essP],['Extrato glicólico (3ml)',3*G('extrato')],['Lauril (3g)',3*G('lauril')],['Pote geleia',G('pote_gel')],['Rótulo',G('rotulo')],['Sacola',G('sacola')]]; }
+    case 'esc': return [['Sal grosso (~83g/un)',(1000/12)*G('sal')],['Lauril em pó (~2,5g/un)',(30/12)*G('lauril')],['Bicarbonato (~3,75g/un)',(45/12)*G('bicarb')],['Ácido cítrico (~2,5g/un)',(30/12)*G('acido')],['Ureia (~2,5g/un)',(30/12)*G('ureia')],['Mentol (~0,4g/un)',(5/12)*G('mentol')],['Álcool (~1,7ml/un)',(20/12)*G('alcool')],['Óleo semente de uva (~1,7ml)',(20/12)*G('oleo')],[`Essência: ${essNome} (~2,5ml/un)`,(30/12)*essP],['Pote escalda pés',G('pote_esc')],['Rótulo',G('rotulo')],['Sacola',G('sacola')]];
+    case 'dif': return [['Álcool de cereais (21ml)',21*G('alcool')],[`Essência: ${essNome} (6ml)`,6*essP],['Frasco difusor 30ml',G('frasco_dif')],['Rótulo',G('rotulo')],['Sacola',G('sacola')]];
+    default:{ const cp=CFG.customProd.find(p=>p.id===prod); return cp?customRows(cp,essP,essNome,pm):[]; }
+  }
+}
+
+function customRows(cp,essP,essNome,pm){
+  pm=pm||6;
+  switch(cp.tipo){
+    case 'vela': return [[`Cera de coco (${cp.peso}g)`,cp.peso*G('cera')],[`Essência: ${essNome} (${(cp.peso*0.1).toFixed(0)}g)`,cp.peso*0.1*essP],[`Pavio (${pm}cm)`,pm*G(cp.pavioId)],['Ilhós',G(cp.ilhosId)],[cp.recNome,cp.recPreco],['Rótulo',G('rotulo')],['Sacola',G('sacola')]];
+    case 'sabonete': return [[`Base glicerinada (${cp.peso}g)`,cp.peso*G('base_glic')],[`Essência (${(cp.peso*0.1).toFixed(0)}g)`,cp.peso*0.1*essP],[`Lauril (${(cp.peso*0.1).toFixed(0)}g)`,cp.peso*0.1*G('lauril')],[`Óleo (${(cp.peso*0.1).toFixed(0)}ml)`,cp.peso*0.1*G('oleo')],[`Extrato (${(cp.peso*0.1).toFixed(0)}ml)`,cp.peso*0.1*G('extrato')],[cp.recNome,cp.recPreco],['Rótulo',G('rotulo')],['Sacola',G('sacola')]];
+    default: return [[`${cp.nome} — ver receita base`,customUnitCost(cp,essP,pm)]];
+  }
+}
+
+// ══════════ RENDER PRECIFICAÇÃO — ESTÁTICOS ══════════
+function renderStatics(){
+  const rows={
+    'v20':[['Cera de coco (20g)',()=>20*G('cera')],['Latinha (pack 100un)',()=>G('latinha')],['Ilhós P (pack 250un)',()=>G('ilhos_p')],['Rótulo / etiqueta',()=>G('rotulo')],['Sacola',()=>G('sacola')]],
+    'v30':[['Cera de coco (30g)',()=>30*G('cera')],['Recipiente geleinha',()=>G('rec_gel30')],['Ilhós P',()=>G('ilhos_p')],['Rótulo / etiqueta',()=>G('rotulo')],['Sacola',()=>G('sacola')]],
+    'v90':[['Cera de coco (90g)',()=>90*G('cera')],['Recipiente patê',()=>G('rec_pate')],['Ilhós M',()=>G('ilhos_m')],['Rótulo / etiqueta',()=>G('rotulo')],['Sacola',()=>G('sacola')]],
+    'sab':[['Base glicerinada (100g)',()=>100*G('base_glic')],['Lauril em pó (10g)',()=>10*G('lauril')],['Óleo vegetal (10ml)',()=>10*G('oleo')],['Extrato glicólico (10ml)',()=>10*G('extrato')],['Plástico (~15cm)',()=>15*G('plastico')],['Rótulo / etiqueta',()=>G('rotulo')],['Sacola',()=>G('sacola')]],
+    'gel':[['Base gel PLUS (100ml)',()=>100*G('base_gel')],['Extrato glicólico (3ml)',()=>3*G('extrato')],['Lauril (3g)',()=>3*G('lauril')],['Pote geleia',()=>G('pote_gel')],['Rótulo / etiqueta',()=>G('rotulo')],['Sacola',()=>G('sacola')]],
+    'esc':[['Sal grosso (~83g/un)',()=>(1000/12)*G('sal')],['Lauril em pó (~2,5g/un)',()=>(30/12)*G('lauril')],['Bicarbonato (~3,75g/un)',()=>(45/12)*G('bicarb')],['Ácido cítrico (~2,5g/un)',()=>(30/12)*G('acido')],['Ureia (~2,5g/un)',()=>(30/12)*G('ureia')],['Mentol (~0,4g/un)',()=>(5/12)*G('mentol')],['Álcool (~1,7ml/un)',()=>(20/12)*G('alcool')],['Óleo semente uva (~1,7ml)',()=>(20/12)*G('oleo')],['Pote escalda pés',()=>G('pote_esc')],['Rótulo / etiqueta',()=>G('rotulo')],['Sacola',()=>G('sacola')]],
+    'dif':[['Álcool de cereais (21ml)',()=>21*G('alcool')],['Frasco difusor 30ml',()=>G('frasco_dif')],['Rótulo / etiqueta',()=>G('rotulo')],['Sacola',()=>G('sacola')]],
+  };
+  Object.keys(rows).forEach(prod=>{
+    const el=document.getElementById('static-'+prod); if(!el) return;
+    const cols=prod==='esc'?'grid3':'grid';
+    let html=`<div class="${cols}">`;
+    rows[prod].forEach(([l,fn])=>{ html+=`<div class="field"><label>${l}</label><div class="fval">${brl(fn())}</div></div>`; });
+    html+='</div>';
+    el.innerHTML=html;
+  });
+}
+
+// ══════════ CALC PRECIFICAÇÃO ══════════
+const precRes={};
+function calcPrec(prod){
+  const essEl=document.getElementById(prod+'-ess'); if(!essEl) return;
+  const essP=parseFloat(essEl.value)||0;
+  const essNome=(essEl.options[essEl.selectedIndex]||{}).text||'';
+  const margEl=document.getElementById(prod+'-margin');
+  const marg=parseFloat(margEl?.value)||100;
+  const pavioEl=document.getElementById(prod+'-pavio');
+  const pavio=pavioEl?parseFloat(pavioEl.value):0;
+  if(document.getElementById(prod+'-margin-v')) document.getElementById(prod+'-margin-v').textContent=marg+'%';
+  if(pavioEl&&document.getElementById(prod+'-pavio-v')) document.getElementById(prod+'-pavio-v').textContent=pavio+' cm';
+  const rows=precRows(prod,essP,essNome,pavio);
+  const custo=rows.reduce((a,[,v])=>a+v,0);
+  const preco=custo*(1+marg/100);
+  precRes[prod]={custo,preco,marg};
+  let html=`<div class="rc"><h3>Detalhamento de custo</h3>`;
+  rows.forEach(([l,v])=>{ html+=`<div class="rrow"><span>${l}</span><span>${brl(v)}</span></div>`; });
+  html+=`<div class="rtotal"><div><div style="font-size:14px;font-weight:500">Preço sugerido / unidade</div><div class="rcusto">Custo: ${brl(custo)} · Margem: ${marg}%</div></div><div class="rprice">${brl(preco)}</div></div></div>`;
+  document.getElementById('res-'+prod).innerHTML=html;
+}
+
+function calcAllPrec(){ ['v20','v30','v90','sab','gel','esc','dif'].forEach(calcPrec); CFG.customProd.forEach(cp=>calcCustomPrec(cp.id)); }
+
+function calcCustomPrec(id){
+  const essEl=document.getElementById('cust-ess-'+id); if(!essEl) return;
+  const essP=parseFloat(essEl.value)||0;
+  const essNome=(essEl.options[essEl.selectedIndex]||{}).text||'';
+  const margEl=document.getElementById('cust-margin-'+id);
+  const marg=parseFloat(margEl?.value)||100;
+  const pavioEl=document.getElementById('cust-pavio-'+id);
+  const pavio=pavioEl?parseFloat(pavioEl.value):6;
+  if(document.getElementById('cust-margin-v-'+id)) document.getElementById('cust-margin-v-'+id).textContent=marg+'%';
+  if(pavioEl&&document.getElementById('cust-pavio-v-'+id)) document.getElementById('cust-pavio-v-'+id).textContent=pavio+' cm';
+  const cp=CFG.customProd.find(p=>p.id===id); if(!cp) return;
+  const rows=customRows(cp,essP,essNome,pavio);
+  const custo=rows.reduce((a,[,v])=>a+v,0);
+  const preco=custo*(1+marg/100);
+  precRes[id]={custo,preco,marg};
+  let html=`<div class="rc"><h3>Detalhamento de custo</h3>`;
+  rows.forEach(([l,v])=>{ html+=`<div class="rrow"><span>${l}</span><span>${brl(v)}</span></div>`; });
+  html+=`<div class="rtotal"><div><div style="font-size:14px;font-weight:500">Preço sugerido / unidade</div><div class="rcusto">Custo: ${brl(custo)} · Margem: ${marg}%</div></div><div class="rprice">${brl(preco)}</div></div></div>`;
+  const el=document.getElementById('res-cust-'+id); if(el) el.innerHTML=html;
+}
+
+function buildResumo(){
+  const base={v20:'🕯 Vela 20g',v30:'🕯 Vela 30g',v90:'🕯 Vela 90g',sab:'🧼 Sabonete 100g',gel:'🫙 Geleia 100ml',esc:'🦶 Escalda pés 100g',dif:'🌿 Difusor 30ml'};
+  let html='';
+  [...Object.keys(base),...CFG.customProd.map(p=>p.id)].forEach(k=>{
+    const nome=base[k]||CFG.customProd.find(p=>p.id===k)?.nome||k;
+    if(precRes[k]){ const {custo,preco,marg}=precRes[k]; html+=`<tr><td>${nome}</td><td class="cu">${brl(custo)}</td><td class="cu">${marg}%</td><td class="pr">${brl(preco)}</td></tr>`; }
+    else html+=`<tr><td>${nome}</td><td colspan="3" style="color:#ccc;font-style:italic">Abra a aba para calcular</td></tr>`;
+  });
+  document.getElementById('resumo-body').innerHTML=html;
+}
+
+// ══════════ TABS PERSONALIZADOS ══════════
+function buildCustomTabs(){
+  document.querySelectorAll('.custom-tab-btn').forEach(el=>el.remove());
+  const tabs=document.getElementById('prec-tabs');
+  const resBtn=tabs.querySelector('[onclick*="res"]');
+  CFG.customProd.forEach(cp=>{
+    const btn=document.createElement('button');
+    btn.className='tab-btn custom-tab-btn';
+    btn.textContent=cp.nome;
+    btn.onclick=()=>showTab(btn,cp.id);
+    tabs.insertBefore(btn,resBtn);
+  });
+  renderCustomSections();
+}
+
+function renderCustomSections(){
+  const container=document.getElementById('sec-custom');
+  container.innerHTML='';
+  CFG.customProd.forEach(cp=>{
+    const div=document.createElement('div');
+    div.id='sec-'+cp.id; div.className='section';
+    const isPavio=cp.tipo==='vela';
+    const cats=['vela','difusor'].includes(cp.tipo)?['cosmetica','vela','va']:['cosmetica'];
+    let essopts='';
+    const grouped={};
+    essFilter(cats).forEach(e=>{ if(!grouped[e.cat]) grouped[e.cat]=[]; grouped[e.cat].push(e); });
+    Object.keys(grouped).forEach(cat=>{
+      essopts+=`<optgroup label="${catLabel(cat)}">`;
+      grouped[cat].forEach(e=>{ essopts+=`<option value="${essPU(e)}">${e.nome}</option>`; });
+      essopts+='</optgroup>';
+    });
+    div.innerHTML=`<div class="card">
+      <div class="ch2">${cp.nome} <span class="badge">Personalizado</span>
+        <button class="btn btn-d" style="margin-left:auto" onclick="deleteCustomProd('${cp.id}')">Remover</button>
+      </div>
+      <div class="field" style="max-width:380px;margin-bottom:12px"><label>Essência (10% da fórmula)</label>
+        <select id="cust-ess-${cp.id}" onchange="calcCustomPrec('${cp.id}')">${essopts}</select>
+      </div>
+      ${isPavio?`<div class="sr" style="margin-bottom:8px"><label>Comprimento do pavio</label><input type="range" id="cust-pavio-${cp.id}" min="3" max="12" step=".5" value="8" oninput="calcCustomPrec('${cp.id}')"><span class="sv" id="cust-pavio-v-${cp.id}">8 cm</span></div>`:''}
+      <div class="sr"><label>Margem de lucro</label><input type="range" id="cust-margin-${cp.id}" min="20" max="400" step="5" value="100" oninput="calcCustomPrec('${cp.id}')"><span class="sv" id="cust-margin-v-${cp.id}">100%</span></div>
+    </div>
+    <div id="res-cust-${cp.id}"></div>`;
+    container.appendChild(div);
+  });
+}
+
+// ══════════ FICHA TÉCNICA ══════════
+let fichaRows=[];
+let fichaLoteRows=[]; // {contId, contNome, contGrams, pavioId, ilhosId, recCusto, qtd}
+let fichaModo='normal'; // 'normal' | 'lote'
+
+function isVelaProd(prod){
+  if(['v20','v30','v90'].includes(prod)) return true;
+  const cp=CFG.customProd.find(p=>p.id===prod);
+  return cp&&cp.tipo==='vela';
+}
+
+function getVelaContainers(){
+  const base=[
+    {id:'v20', nome:'Latinha 20g', grams:20, pavioId:'pavio16', ilhosId:'ilhos_p', recCusto:G('latinha')},
+    {id:'v30', nome:'Recipiente geleinha 30g', grams:30, pavioId:'pavio16', ilhosId:'ilhos_p', recCusto:G('rec_gel30')},
+    {id:'v90', nome:'Recipiente patê 90g', grams:90, pavioId:'pavio24', ilhosId:'ilhos_m', recCusto:G('rec_pate')},
+  ];
+  CFG.customProd.filter(p=>p.tipo==='vela').forEach(cp=>{
+    base.push({id:cp.id, nome:cp.nome+' ('+cp.peso+'g)', grams:cp.peso, pavioId:cp.pavioId, ilhosId:cp.ilhosId, recCusto:cp.recPreco});
+  });
+  return base;
+}
+
+function buildFichaProdSelect(){
+  const sel=document.getElementById('f-prod');
+  const base=[{id:'v20',n:'🕯 Vela aromática 20g'},{id:'v30',n:'🕯 Vela lembrancinha 30g'},{id:'v90',n:'🕯 Vela aromática 90g'},{id:'sab',n:'🧼 Sabonete artesanal 100g'},{id:'gel',n:'🫙 Geleia de banho 100ml'},{id:'esc',n:'🦶 Escalda pés 100g'},{id:'dif',n:'🌿 Difusor 30ml'}];
+  let html=base.map(p=>`<option value="${p.id}">${p.n}</option>`).join('');
+  CFG.customProd.forEach(cp=>{ html+=`<option value="${cp.id}">${cp.nome}</option>`; });
+  sel.innerHTML=html;
+}
+
+function onFichaProdChange(){
+  const prod=document.getElementById('f-prod').value;
+  const isVela=isVelaProd(prod);
+  document.getElementById('f-modo-row').style.display=isVela?'block':'none';
+  document.getElementById('f-pavio-row').style.display=isVela?'block':'none';
+  if(!isVela){ fichaModo='normal'; syncModoUI(); }
+  fichaRows=[]; fichaLoteRows=[];
+  if(fichaModo==='lote'&&isVela) addLoteRow(); else addFichaRow();
+}
+
+function setFichaModo(modo){
+  fichaModo=modo;
+  syncModoUI();
+  fichaRows=[]; fichaLoteRows=[];
+  if(modo==='lote') addLoteRow(); else addFichaRow();
+}
+
+function syncModoUI(){
+  document.getElementById('modo-btn-normal').classList.toggle('active',fichaModo==='normal');
+  document.getElementById('modo-btn-lote').classList.toggle('active',fichaModo==='lote');
+  document.getElementById('f-lote-ess-row').style.display=fichaModo==='lote'?'block':'none';
+  document.getElementById('f-prog-wrap').style.display=fichaModo==='lote'?'block':'none';
+  const hint=document.getElementById('f-modo-hint');
+  if(hint) hint.textContent=fichaModo==='lote'?'Você cozinha uma cera com uma essência e distribui em diferentes recipientes.':'Cada linha = uma essência diferente no mesmo recipiente.';
+  const thead=document.getElementById('f-thead');
+  const title=document.getElementById('f-table-title');
+  if(fichaModo==='lote'){
+    thead.innerHTML='<tr><th>Tipo de recipiente</th><th style="width:90px">Qtd (un)</th><th style="width:90px">Cera usada</th><th style="width:110px">Custo/un</th><th style="width:110px">Preço/un</th><th style="width:110px">Total</th><th style="width:36px" class="no-print"></th></tr>';
+    title.textContent='Distribuição do lote — recipientes';
+    document.getElementById('f-add-btn').textContent='+ Adicionar recipiente';
+  } else {
+    thead.innerHTML='<tr><th>Essência / aroma</th><th style="width:90px">Qtd (un)</th><th style="width:110px">Custo/un</th><th style="width:110px">Preço/un</th><th style="width:110px">Total</th><th style="width:36px" class="no-print"></th></tr>';
+    title.textContent='Variações do lote';
+    document.getElementById('f-add-btn').textContent='+ Adicionar variação';
+  }
+}
+
+// ── MODO NORMAL ──
+function addFichaRow(){
+  const prod=document.getElementById('f-prod').value;
+  const cp=CFG.customProd.find(p=>p.id===prod);
+  const cats=['v20','v30','v90','dif'].includes(prod)||(cp&&['vela','difusor'].includes(cp.tipo))?['cosmetica','vela','va']:['cosmetica'];
+  const first=essFilter(cats)[0];
+  fichaRows.push({nome:first?.nome||'',preco:first?essPU(first):0,qtd:1});
+  renderFicha();
+}
+function removeRow(i){ fichaRows.splice(i,1); renderFicha(); }
+function updateRowEss(i,sel){ const o=sel.options[sel.selectedIndex]; fichaRows[i].nome=o.text; fichaRows[i].preco=parseFloat(o.value); renderFicha(); }
+function updateRowQtd(i,v){ fichaRows[i].qtd=Math.max(1,parseInt(v)||1); renderFicha(); }
+
+function buildFichaEssSelect(prod,i,cur){
+  const cp=CFG.customProd.find(p=>p.id===prod);
+  const cats=['v20','v30','v90','dif'].includes(prod)||(cp&&['vela','difusor'].includes(cp.tipo))?['cosmetica','vela','va']:['cosmetica'];
+  const grouped={};
+  essFilter(cats).forEach(e=>{ if(!grouped[e.cat]) grouped[e.cat]=[]; grouped[e.cat].push(e); });
+  let s=`<select onchange="updateRowEss(${i},this)">`;
+  Object.keys(grouped).forEach(cat=>{
+    s+=`<optgroup label="${catLabel(cat)}">`;
+    grouped[cat].forEach(e=>{ const sel=e.nome===cur?' selected':''; s+=`<option value="${essPU(e)}"${sel}>${e.nome}</option>`; });
+    s+='</optgroup>';
+  });
+  return s+'</select>';
+}
+
+// ── MODO LOTE ──
+function addLoteRow(){
+  const conts=getVelaContainers();
+  const first=conts[0];
+  if(!first) return;
+  fichaLoteRows.push({...first,qtd:1});
+  renderFicha();
+}
+function removeLoteRow(i){ fichaLoteRows.splice(i,1); renderFicha(); }
+function updateLoteRowCont(i,contId){
+  const cont=getVelaContainers().find(c=>c.id===contId);
+  if(cont) fichaLoteRows[i]={...cont,qtd:fichaLoteRows[i].qtd};
+  renderFicha();
+}
+function updateLoteRowQtd(i,v){ fichaLoteRows[i].qtd=Math.max(1,parseInt(v)||1); renderFicha(); }
+
+function buildContSelect(i,curId){
+  const conts=getVelaContainers();
+  let s=`<select onchange="updateLoteRowCont(${i},this.value)">`;
+  conts.forEach(c=>{ s+=`<option value="${c.id}"${c.id===curId?' selected':''}>${c.nome}</option>`; });
+  return s+'</select>';
+}
+
+// ── RENDER PRINCIPAL ──
+function fmtQ(v,u){ if(u==='g'&&v>=1000) return (v/1000).toFixed(2).replace('.',',')+'kg'; if(u==='ml'&&v>=1000) return (v/1000).toFixed(2).replace('.',',')+'L'; if(u==='cm'&&v>=100) return (v/100).toFixed(2).replace('.',',')+'m'; return (Number.isInteger(v)?v:v.toFixed(1).replace('.',','))+' '+u; }
+
+function renderFicha(){
+  if(fichaModo==='lote') renderFichaLote(); else renderFichaNormal();
+}
+
+function renderFichaNormal(){
+  const prod=document.getElementById('f-prod').value;
+  const pavio=parseFloat(document.getElementById('f-pavio').value)||8;
+  const marg=parseFloat(document.getElementById('f-margin').value)||100;
+  let tQtd=0,tCusto=0,tPreco=0;
+  let tbody='';
+  fichaRows.forEach((row,i)=>{
+    if(!row.qtd) row.qtd=1;
+    const custo=unitCost(prod,row.preco,pavio);
+    const preco=custo*(1+marg/100);
+    const lt=preco*row.qtd;
+    tQtd+=row.qtd; tCusto+=custo*row.qtd; tPreco+=lt;
+    tbody+=`<tr><td>${buildFichaEssSelect(prod,i,row.nome)}</td>
+      <td><input type="number" value="${row.qtd}" min="1" step="1" style="width:70px" oninput="updateRowQtd(${i},this.value)"></td>
+      <td class="mono">${brl(custo)}</td><td class="mono">${brl(preco)}</td><td class="mono">${brl(lt)}</td>
+      <td class="no-print"><button class="btn btn-d" onclick="removeRow(${i})">✕</button></td></tr>`;
+  });
+  document.getElementById('f-tbody').innerHTML=tbody;
+  const lucro=tPreco-tCusto;
+  document.getElementById('f-total').innerHTML=`<div class="tlote"><div><div style="font-size:14px;font-weight:600">${tQtd} unidades no lote</div><div class="tls">Custo total: ${brl(tCusto)} · Lucro estimado: ${brl(lucro)}</div></div><div style="text-align:right"><div class="tll">Receita total</div><div class="tlv">${brl(tPreco)}</div></div></div>`;
+  renderInsNormal(prod,pavio);
+  renderPrintSub(prod,tQtd,marg);
+}
+
+function renderFichaLote(){
+  const loteEssEl=document.getElementById('f-lote-ess');
+  const essP=parseFloat(loteEssEl.value)||0;
+  const essNome=(loteEssEl.options[loteEssEl.selectedIndex]||{}).text||'';
+  const pavio=parseFloat(document.getElementById('f-pavio').value)||8;
+  const marg=parseFloat(document.getElementById('f-margin').value)||100;
+  const totalCera=parseFloat(document.getElementById('f-lote-cera').value)||500;
+
+  let tQtd=0,tCusto=0,tPreco=0,gramasUsadas=0;
+  let tbody='';
+
+  fichaLoteRows.forEach((row,i)=>{
+    if(!row.qtd) row.qtd=1;
+    const cont={...row, recCusto:G(row.id==='v20'?'latinha':row.id==='v30'?'rec_gel30':row.id==='v90'?'rec_pate':'latinha')};
+    if(['v20','v30','v90'].includes(row.id)) cont.recCusto=G({'v20':'latinha','v30':'rec_gel30','v90':'rec_pate'}[row.id]);
+    else{ const cp=CFG.customProd.find(p=>p.id===row.id); if(cp) cont.recCusto=cp.recPreco; }
+    const custo=loteCustUnit(cont,essP,pavio);
+    const preco=custo*(1+marg/100);
+    const lt=preco*row.qtd;
+    const ceraRow=row.grams*row.qtd;
+    tQtd+=row.qtd; tCusto+=custo*row.qtd; tPreco+=lt; gramasUsadas+=ceraRow;
+    tbody+=`<tr>
+      <td>${buildContSelect(i,row.id)}</td>
+      <td><input type="number" value="${row.qtd}" min="1" step="1" style="width:70px" oninput="updateLoteRowQtd(${i},this.value)"></td>
+      <td style="font-size:12px;color:#888">${fmtQ(ceraRow,'g')}</td>
+      <td class="mono">${brl(custo)}</td><td class="mono">${brl(preco)}</td><td class="mono">${brl(lt)}</td>
+      <td class="no-print"><button class="btn btn-d" onclick="removeLoteRow(${i})">✕</button></td></tr>`;
+  });
+  document.getElementById('f-tbody').innerHTML=tbody;
+  const lucro=tPreco-tCusto;
+  document.getElementById('f-total').innerHTML=`<div class="tlote"><div><div style="font-size:14px;font-weight:600">${tQtd} unidades no lote</div><div class="tls">Essência: ${essNome} · Custo: ${brl(tCusto)} · Lucro: ${brl(lucro)}</div></div><div style="text-align:right"><div class="tll">Receita total</div><div class="tlv">${brl(tPreco)}</div></div></div>`;
+
+  // barra de progresso
+  const pct=totalCera>0?Math.min(200,(gramasUsadas/totalCera)*100):0;
+  const fill=document.getElementById('f-prog-fill');
+  fill.style.width=Math.min(100,pct)+'%';
+  fill.className='prog-bar-fill'+(pct>100?' over':pct===100?' done':'');
+  const restante=totalCera-gramasUsadas;
+  document.getElementById('f-prog-txt').textContent=`${gramasUsadas.toFixed(0)}g / ${totalCera}g`;
+  document.getElementById('f-prog-status').textContent=pct>100?`⚠️ Excedeu em ${Math.abs(restante).toFixed(0)}g — reduza a quantidade ou aumente o total de cera.`:pct===100?`✅ Lote completamente distribuído.`:`Restam ${restante.toFixed(0)}g de cera para distribuir.`;
+
+  renderInsLote(gramasUsadas,essNome,essP,pavio,tQtd);
+  const prod=document.getElementById('f-prod').value;
+  renderPrintSub(prod,tQtd,marg,essNome);
+}
+
+function renderPrintSub(prod,tQtd,marg,essNomeLote){
+  const prodNomes={v20:'Vela 20g',v30:'Vela 30g',v90:'Vela 90g',sab:'Sabonete 100g',gel:'Geleia 100ml',esc:'Escalda pés 100g',dif:'Difusor 30ml'};
+  const pNome=prodNomes[prod]||(CFG.customProd.find(p=>p.id===prod)?.nome||prod);
+  const nome=document.getElementById('f-nome').value;
+  const dv=document.getElementById('f-data').value;
+  const df=dv?new Date(dv+'T12:00').toLocaleDateString('pt-BR'):'—';
+  const modoStr=fichaModo==='lote'?` · ${essNomeLote||'lote distribuído'}`:'';
+  document.getElementById('print-sub').textContent=`${nome}  ·  ${pNome}  ·  ${df}  ·  ${tQtd} un  ·  Margem: ${marg}%${modoStr}`;
+}
+
+// ── INSUMOS PARA O LOTE ──
+function aIns(ins,k,l,q,u,ess){ if(!ins[k]) ins[k]={label:l,qtd:0,un:u,ess:ess||false}; ins[k].qtd+=q; }
+
+function renderInsNormal(prod,pavio){
+  const ins={};
+  fichaRows.forEach(row=>{
+    const q=row.qtd||1;
+    const cp=CFG.customProd.find(p=>p.id===prod);
+    switch(prod){
+      case 'v20': aIns(ins,'cera','Cera de coco',20*q,'g'); aIns(ins,'e_'+row.nome,'Essência: '+row.nome,2*q,'g',true); aIns(ins,'pav16','Pavio VA-16',pavio*q,'cm'); aIns(ins,'ilp','Ilhós P',q,'un'); aIns(ins,'lat','Latinha 20g',q,'un'); aIns(ins,'rot','Rótulo',q,'un'); aIns(ins,'sac','Sacola',q,'un'); break;
+      case 'v30': aIns(ins,'cera','Cera de coco',30*q,'g'); aIns(ins,'e_'+row.nome,'Essência: '+row.nome,3*q,'g',true); aIns(ins,'pav16','Pavio VA-16',pavio*q,'cm'); aIns(ins,'ilp','Ilhós P',q,'un'); aIns(ins,'recg','Recipiente geleinha',q,'un'); aIns(ins,'rot','Rótulo',q,'un'); aIns(ins,'sac','Sacola',q,'un'); break;
+      case 'v90': aIns(ins,'cera','Cera de coco',90*q,'g'); aIns(ins,'e_'+row.nome,'Essência: '+row.nome,9*q,'g',true); aIns(ins,'pav24','Pavio VA-24',pavio*q,'cm'); aIns(ins,'ilm','Ilhós M',q,'un'); aIns(ins,'recp','Recipiente patê',q,'un'); aIns(ins,'rot','Rótulo',q,'un'); aIns(ins,'sac','Sacola',q,'un'); break;
+      case 'sab': aIns(ins,'bg','Base glicerinada',100*q,'g'); aIns(ins,'e_'+row.nome,'Essência: '+row.nome,10*q,'g',true); aIns(ins,'lau','Lauril em pó',10*q,'g'); aIns(ins,'ole','Óleo vegetal',10*q,'ml'); aIns(ins,'ext','Extrato glicólico',10*q,'ml'); aIns(ins,'plas','Plástico embalagem',15*q,'cm'); aIns(ins,'rot','Rótulo',q,'un'); aIns(ins,'sac','Sacola',q,'un'); break;
+      case 'gel': aIns(ins,'bgel','Base gel PLUS',100*q,'ml'); aIns(ins,'e_'+row.nome,'Essência: '+row.nome,3*q,'ml',true); aIns(ins,'ext','Extrato glicólico',3*q,'ml'); aIns(ins,'lau','Lauril',3*q,'g'); aIns(ins,'pg','Pote geleia',q,'un'); aIns(ins,'rot','Rótulo',q,'un'); aIns(ins,'sac','Sacola',q,'un'); break;
+      case 'esc': aIns(ins,'sal','Sal grosso',Math.round(1000/12*q),'g'); aIns(ins,'lau','Lauril em pó',Math.round(30/12*q),'g'); aIns(ins,'bic','Bicarbonato',Math.round(45/12*q),'g'); aIns(ins,'acid','Ácido cítrico',Math.round(30/12*q),'g'); aIns(ins,'ure','Ureia',Math.round(30/12*q),'g'); aIns(ins,'men','Mentol',parseFloat((5/12*q).toFixed(1)),'g'); aIns(ins,'alc','Álcool',Math.round(20/12*q),'ml'); aIns(ins,'ole','Óleo semente de uva',Math.round(20/12*q),'ml'); aIns(ins,'e_'+row.nome,'Essência: '+row.nome,Math.round(30/12*q),'ml',true); aIns(ins,'pe','Pote escalda pés',q,'un'); aIns(ins,'rot','Rótulo',q,'un'); aIns(ins,'sac','Sacola',q,'un'); break;
+      case 'dif': aIns(ins,'alc','Álcool de cereais',21*q,'ml'); aIns(ins,'e_'+row.nome,'Essência: '+row.nome,6*q,'ml',true); aIns(ins,'fd','Frasco difusor',q,'un'); aIns(ins,'rot','Rótulo',q,'un'); aIns(ins,'sac','Sacola',q,'un'); break;
+      default: if(cp&&cp.tipo==='vela'){ aIns(ins,'cera','Cera de coco',cp.peso*q,'g'); aIns(ins,'e_'+row.nome,'Essência: '+row.nome,cp.peso*0.1*q,'g',true); aIns(ins,'pav','Pavio',pavio*q,'cm'); aIns(ins,'il','Ilhós',q,'un'); aIns(ins,'rec',cp.recNome,q,'un'); aIns(ins,'rot','Rótulo',q,'un'); aIns(ins,'sac','Sacola',q,'un'); }
+    }
+  });
+  buildInsHtml(ins);
+}
+
+function renderInsLote(gramasUsadas,essNome,essP,pavio,tQtd){
+  const ins={};
+  const essTotal=gramasUsadas*0.1;
+  aIns(ins,'cera','Cera de coco',gramasUsadas,'g');
+  aIns(ins,'e_lote','Essência: '+essNome,essTotal,'g',true);
+  // por recipiente: ilhós, pavio, embalagem
+  fichaLoteRows.forEach(row=>{
+    const q=row.qtd||1;
+    aIns(ins,'pav_'+row.pavioId,'Pavio '+row.pavioId.toUpperCase(),pavio*q,'cm');
+    aIns(ins,'il_'+row.ilhosId,'Ilhós '+row.ilhosId.replace('ilhos_','').toUpperCase(),q,'un');
+    // recipiente
+    if(row.id==='v20') aIns(ins,'lat','Latinha 20g',q,'un');
+    else if(row.id==='v30') aIns(ins,'recg','Recipiente geleinha 30g',q,'un');
+    else if(row.id==='v90') aIns(ins,'recp','Recipiente patê 90g',q,'un');
+    else{ const cp=CFG.customProd.find(p=>p.id===row.id); if(cp) aIns(ins,'rec_'+row.id,cp.recNome,q,'un'); }
+  });
+  aIns(ins,'rot','Rótulo',tQtd,'un');
+  aIns(ins,'sac','Sacola',tQtd,'un');
+  buildInsHtml(ins);
+}
+
+function buildInsHtml(ins){
+  let html='<div class="ins-grid">';
+  Object.values(ins).forEach(it=>{ html+=`<div class="ic${it.ess?' ess':''}"><span class="icl">${it.label}</span><span class="icv">${fmtQ(it.qtd,it.un)}</span></div>`; });
+  html+='</div>';
+  document.getElementById('f-ins').innerHTML=html;
+}
+
+// ══════════ CONFIG PAGE — INSUMOS ══════════
+function renderInsTabel(){
+  let html='';
+  CFG.insumos.forEach((ins,i)=>{
+    const unLabel=ins.embUn;
+    html+=`<tr><td><strong>${ins.label}</strong></td>
+      <td><input type="number" value="${ins.preco.toFixed(2)}" step="0.01" min="0" onchange="updateIns(${i},'preco',+this.value)" style="width:100px"></td>
+      <td><input type="number" value="${ins.embQty}" step="1" min="1" onchange="updateIns(${i},'embQty',+this.value)" style="width:80px"> ${unLabel}</td>
+      <td><span class="cu-badge">${brl(ins.perUnit)} / ${unLabel}</span></td></tr>`;
+  });
+  document.getElementById('ins-tbody').innerHTML=html;
+}
+
+function updateIns(i,field,val){ CFG.insumos[i][field]=val; CFG.insumos[i].perUnit=CFG.insumos[i].preco/CFG.insumos[i].embQty; renderInsTabel(); }
+function saveInsumos(){ saveCFG(); renderStatics(); calcAllPrec(); renderFicha(); toast('Preços atualizados!'); }
+
+// ══════════ CONFIG PAGE — ESSÊNCIAS ══════════
+function renderEssTabela(){
+  let html='';
+  CFG.essencias.forEach((e,i)=>{
+    html+=`<tr>
+      <td><input type="text" value="${e.nome}" onchange="CFG.essencias[${i}].nome=this.value"></td>
+      <td><input type="number" value="${e.preco.toFixed(2)}" step="0.01" min="0" onchange="CFG.essencias[${i}].preco=+this.value;renderEssTabela()"></td>
+      <td><input type="number" value="${e.embQty}" step="1" min="1" onchange="CFG.essencias[${i}].embQty=+this.value;renderEssTabela()"></td>
+      <td><select onchange="CFG.essencias[${i}].cat=this.value">
+        <option value="cosmetica"${e.cat==='cosmetica'?' selected':''}>Cosmética</option>
+        <option value="vela"${e.cat==='vela'?' selected':''}>Vela</option>
+        <option value="va"${e.cat==='va'?' selected':''}>VA Candle</option>
+      </select></td>
+      <td><span class="cu-badge">${brl(e.preco/e.embQty)} / g ou ml</span></td>
+      <td><button class="btn btn-d" onclick="removeEss(${i})">✕</button></td></tr>`;
+  });
+  document.getElementById('ess-tbody').innerHTML=html;
+}
+
+function removeEss(i){ CFG.essencias.splice(i,1); renderEssTabela(); }
+function addEssencia(){
+  const nome=document.getElementById('ne-nome').value.trim(); if(!nome){ toast('Informe o nome da essência'); return; }
+  const preco=parseFloat(document.getElementById('ne-preco').value)||0;
+  const emb=parseInt(document.getElementById('ne-emb').value)||100;
+  const cat=document.getElementById('ne-cat').value;
+  CFG.essencias.push({id:'e'+Date.now(),nome,preco,embQty:emb,cat,perUnit:preco/emb});
+  document.getElementById('ne-nome').value='';
+  renderEssTabela();
+  toast('Essência adicionada! Clique em Aplicar para salvar.');
+}
+function saveEssencias(){ saveCFG(); buildAllEssSelects(); buildFichaProdSelect(); buildCustomTabs(); calcAllPrec(); toast('Essências salvas!'); }
+
+// ══════════ CONFIG PAGE — PRODUTOS PERSONALIZADOS ══════════
+function onNpTipoChange(){
+  const t=document.getElementById('np-tipo').value;
+  const isV=t==='vela';
+  document.getElementById('np-pavio-field').style.display=isV?'flex':'none';
+  document.getElementById('np-ilhos-field').style.display=isV?'flex':'none';
+  const labels={vela:'Peso da cera (g)',sabonete:'Peso da base (g)',geleia:'Volume (ml)',escalda:'Peso por unidade (g)',difusor:'Volume por unidade (ml)'};
+  document.getElementById('np-peso-label').textContent=labels[t]||'Peso/Volume';
+}
+
+function addCustomProd(){
+  const nome=document.getElementById('np-nome').value.trim(); if(!nome){toast('Informe o nome do produto');return;}
+  const tipo=document.getElementById('np-tipo').value;
+  const peso=parseFloat(document.getElementById('np-peso').value)||100;
+  const recNome=document.getElementById('np-rec-nome').value||'Recipiente';
+  const recPreco=parseFloat(document.getElementById('np-rec-preco').value)||0;
+  const pavioId=document.getElementById('np-pavio').value;
+  const ilhosId=document.getElementById('np-ilhos').value;
+  CFG.customProd.push({id:'cp'+Date.now(),nome,tipo,peso,volume:peso,recNome,recPreco,pavioId,ilhosId});
+  saveCFG(); buildCustomTabs(); buildFichaProdSelect(); renderCustomProdList();
+  document.getElementById('np-nome').value='';
+  toast('Produto "'+nome+'" cadastrado!');
+}
+
+function deleteCustomProd(id){
+  if(!confirm('Remover este produto?')) return;
+  CFG.customProd=CFG.customProd.filter(p=>p.id!==id);
+  saveCFG(); buildCustomTabs(); buildFichaProdSelect(); renderCustomProdList();
+  showTab(document.querySelector('#prec-tabs .tab-btn'),'v20');
+}
+
+function renderCustomProdList(){
+  const el=document.getElementById('custom-list');
+  if(!CFG.customProd.length){ el.innerHTML='<p class="note" style="padding:8px 0">Nenhum produto personalizado cadastrado ainda.</p>'; return; }
+  let html='<div style="display:grid;gap:8px;margin-top:4px">';
+  CFG.customProd.forEach(cp=>{
+    const tipoLabel={vela:'Vela',sabonete:'Sabonete',geleia:'Geleia de banho',escalda:'Escalda pés',difusor:'Difusor'}[cp.tipo]||cp.tipo;
+    const pilClass={vela:'pill-v',sabonete:'pill-c',geleia:'pill-c',escalda:'pill-c',difusor:'pill-a'}[cp.tipo]||'pill-v';
+    html+=`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f8f6f4;border-radius:8px;border:1px solid #e8e3e0">
+      <div><strong style="font-size:14px">${cp.nome}</strong><span class="pill ${pilClass}" style="margin-left:8px">${tipoLabel}</span>
+      <div style="font-size:12px;color:#888;margin-top:2px">Recipiente: ${cp.recNome} — ${brl(cp.recPreco)}</div></div>
+      <button class="btn btn-d" onclick="deleteCustomProd('${cp.id}')">Remover</button></div>`;
+  });
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+// ══════════ NAVEGAÇÃO ══════════
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  if(name==='ficha'&&fichaRows.length===0&&fichaLoteRows.length===0) addFichaRow();
+  if(name==='ins'){ renderInsTabel(); renderEssTabela(); renderCustomProdList(); }
+}
+
+function showTab(btn,id){
+  const tabs=btn.closest('.tabs');
+  tabs.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#page-prec .section').forEach(s=>s.classList.remove('active'));
+  let sec=document.getElementById('sec-'+id);
+  if(!sec){ const sc=document.getElementById('sec-custom'); sc.classList.add('active'); document.querySelectorAll('#sec-custom .section').forEach(s=>s.classList.remove('active')); const cs=document.getElementById('sec-'+id); if(cs) cs.classList.add('active'); }
+  else sec.classList.add('active');
+  if(id==='res') buildResumo();
+}
+
+function showCfgTab(btn,id){
+  document.querySelectorAll('.cfg-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.cfg-sec').forEach(s=>s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('cfg-'+id).classList.add('active');
+}
+
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+
+// ══════════ INIT ══════════
+loadCFG();
+buildAllEssSelects();
+renderStatics();
+buildFichaProdSelect();
+buildCustomTabs();
+calcAllPrec();
+document.getElementById('f-data').valueAsDate=new Date();
+addFichaRow();
+</script>
+</body>
+</html>
